@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clip Studio — Shorts Clipper & Editor</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a24;
+      --panel-2: #1f2433;
+      --text: #eef1f7;
+      --muted: #9aa3b8;
+      --accent: #ff3b5c;
+      --accent-2: #4f7cff;
+      --border: #2b3246;
+      --ok: #27c07d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      object-fit: cover;
+    }
+
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .card-header-row h3 {
+      margin: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 750px) {
+      .row-3, .row-2 { grid-template-columns: 1fr; }
+    }
+
+    button.primary,
+    a.primary-link {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .prog-item {
+      margin-bottom: 14px;
+    }
+
+    .prog-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .prog-track {
+      width: 100%;
+      height: 10px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width 0.2s ease;
+    }
+
+    .crop-stage {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .crop-stage img {
+      display: block;
+      max-width: 100%;
+      max-height: 460px;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .crop-box {
+      position: absolute;
+      border: 2px solid #00e5ff;
+      background: rgba(0, 229, 255, 0.18);
+      cursor: move;
+      box-sizing: border-box;
+    }
+
+    .clips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .clip-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .clip-card video {
+      width: 100%;
+      border-radius: 8px;
+      background: #000;
+      margin-bottom: 8px;
+    }
+
+    .clip-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+    .ok-text { color: var(--ok); font-size: 13px; font-weight: 600; }
+
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-chip {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .toggle-chip.active {
+      background: var(--ok);
+      color: #09130d;
+      border-color: var(--ok);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="/logo.png" alt="Clip Studio Logo" class="brand-logo" />
+      <span>Clip Studio</span>
+      <span class="badge">DESKTOP</span>
+    </div>
+    <div id="activeJobBadge" class="muted">No active video job</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="prepare">1. Create / Prepare</button>
+    <button class="tab-btn" data-tab="crop">2. Webcam Crop &amp; Render</button>
+    <button class="tab-btn" data-tab="clips">3. Generated Clips</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: CREATE / PREPARE -->
+    <section id="tab-prepare" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h3>YouTube Video URL</h3>
+          <label for="ytUrl">YouTube Video URL</label>
+          <input id="ytUrl" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+
+          <div class="row-3">
+            <div>
+              <label for="minClipSec">Min Clip Seconds</label>
+              <input id="minClipSec" type="number" value="10" min="3" max="120" />
+            </div>
+            <div>
+              <label for="maxClipSec">Max Clip Seconds</label>
+              <input id="maxClipSec" type="number" value="45" min="5" max="180" />
+            </div>
+            <div>
+              <label for="maxClips">Max Clips</label>
+              <input id="maxClips" type="number" value="10" min="1" max="30" />
+            </div>
+          </div>
+
+          <button id="prepareBtn" class="primary" onclick="startPrepare()">Download &amp; Transcribe</button>
+
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 18px 0;" />
+
+          <h3>Optional: Local Video File (No YouTube Download)</h3>
+          <label for="localVideoPath">Local Video File (.mp4 / .mkv)</label>
+          <input id="localVideoPath" type="text" placeholder="C:\path\to\video.mp4" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="localVideoPicker" type="file" accept="video/*" style="display:none;" onchange="onLocalFilePicked(event)" />
+            <button class="secondary" onclick="document.getElementById('localVideoPicker').click()">Choose File</button>
+            <button id="prepareLocalBtn" class="secondary" onclick="startLocalPrepare()">Use Local Video</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>Pipeline Progress &amp; Estimated Time</h3>
+
+            <div class="prog-item">
+              <div class="prog-head">
+                <span>1. Video Download</span>
+                <span><strong id="dlPct">0%</strong> · <span id="dlStatus">Waiting</span> · ETA: <span id="dlEta">--</span></span>
+              </div>
+              <div class="prog-track"><div id="dlBar" class="prog-fill"></div></div>
+            </div>
+
+            <div class="prog-item">
+              <div class="prog-head">
+                <span>2. Transcription</span>
+                <span><strong id="trPct">0%</strong> · <span id="trStatus">Waiting</span> · ETA: <span id="trEta">--</span></span>
+              </div>
+              <div class="prog-track"><div id="trBar" class="prog-fill"></div></div>
+            </div>
+
+            <div class="prog-item">
+              <div class="prog-head">
+                <span>3. Clips Generation</span>
+                <span><strong id="clPct">0%</strong> · <span id="clStatus">Waiting</span> · ETA: <span id="clEta">--</span></span>
+              </div>
+              <div class="prog-track"><div id="clBar" class="prog-fill"></div></div>
+            </div>
+
+            <div id="videoTitleOut" class="muted"></div>
+          </div>
+
+          <div class="card">
+            <h3>Optional: Your Own cookies.txt</h3>
+            <p class="muted" style="margin-top:0;">
+              Use your own exported cookies.txt only if YouTube asks for bot-check. Never share your personal cookies file with others.
+            </p>
+            <div id="cookieStatusText" class="muted" style="margin-bottom:8px;">Checking cookies status...</div>
+            <input id="cookieFilePicker" type="file" accept=".txt" style="display:none;" onchange="onCookieFilePicked(event)" />
+            <button class="secondary" onclick="document.getElementById('cookieFilePicker').click()">Select &amp; Save cookies.txt</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WEBCAM CROP & RENDER -->
+    <section id="tab-crop" class="tab-panel">
+      <div class="card">
+        <div class="card-header-row">
+          <h3>Draw Webcam Crop Region</h3>
+          <button type="button" class="secondary" onclick="resetCropBox()">Clear / Reset Box</button>
+        </div>
+        <p class="muted">
+          Click and drag on the preview image to draw a custom box around the webcam, or drag inside the box to move it.
+        </p>
+        <div id="cropStage" class="crop-stage">
+          <img id="previewImg" src="" alt="Preview Frame" />
+          <div id="cropBox" class="crop-box" style="left: 65%; top: 5%; width: 30%; height: 30%;"></div>
+        </div>
+        <div id="cropCoordsInfo" class="muted" style="margin-top:8px;">Box: x=65%, y=5%, w=30%, h=30%</div>
+        <div class="row-2" style="margin-top:14px;">
+          <div>
+            <label for="gameplayVideoInput">Optional Gameplay Video Path (for bottom half)</label>
+            <input id="gameplayVideoInput" type="text" placeholder="Leave empty to use main video bottom half" />
+          </div>
+          <div>
+            <label for="vertical916Select">Output Layout</label>
+            <select id="vertical916Select">
+              <option value="true" selected>Vertical 9:16 (Webcam Top + Gameplay Bottom)</option>
+              <option value="false">Original Aspect Ratio</option>
+            </select>
+          </div>
+        </div>
+        <button id="renderClipsBtn" class="primary" onclick="renderAllClips()">Render Clips</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: GENERATED CLIPS & LIKE/SUBSCRIBE ANIMATION -->
+    <section id="tab-clips" class="tab-panel">
+      <div class="card">
+        <h3>YouTube Like &amp; Subscribe Animation</h3>
+        <div class="row-2">
+          <div>
+            <label>Apply Animation Scope</label>
+            <div class="toggle-row">
+              <button id="applySingleBtn" type="button" class="toggle-chip" onclick="setApplyToAll(false)">Selected Clip Only</button>
+              <button id="applyAllBtn" type="button" class="toggle-chip active" onclick="setApplyToAll(true)">Apply to all</button>
+            </div>
+          </div>
+          <div id="singleClipPickerBox" style="display:none;">
+            <label for="targetClipSelect">Select Clip</label>
+            <select id="targetClipSelect"></select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="animStyle">Badge Style</label>
+            <select id="animStyle">
+              <option value="like_sub_pop" selected>Like + Subscribe</option>
+              <option value="sub_bell">Subscribe | Bell On</option>
+              <option value="like_burst">Like - Share - Subscribe</option>
+            </select>
+          </div>
+          <div>
+            <label for="animPosition">Position</label>
+            <select id="animPosition">
+              <option value="bottom" selected>Bottom Center</option>
+              <option value="top">Top Center</option>
+              <option value="bottom_left">Bottom Left</option>
+              <option value="bottom_right">Bottom Right</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-3">
+          <div>
+            <label for="animScale">Badge Size</label>
+            <select id="animScale">
+              <option value="small" selected>Small</option>
+              <option value="medium">Medium</option>
+            </select>
+          </div>
+          <div>
+            <label for="animStart">Start (sec)</label>
+            <input id="animStart" type="number" step="0.5" value="1.0" />
+          </div>
+          <div>
+            <label for="animEnd">End (sec)</label>
+            <input id="animEnd" type="number" step="0.5" value="5.0" />
+          </div>
+        </div>
+
+        <div class="prog-item" style="margin-top:4px;">
+          <div class="prog-head">
+            <span>Badge Apply Progress</span>
+            <span><strong id="badgePct">0%</strong> · <span id="badgeStatus">Idle</span> · ETA: <span id="badgeEta">--</span></span>
+          </div>
+          <div class="prog-track"><div id="badgeBar" class="prog-fill"></div></div>
+        </div>
+
+        <button id="applyBadgeBtn" class="primary" onclick="applyLikeSubscribeBadge()">Apply Like &amp; Subscribe Badge</button>
+        <div id="badgeResultBox" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h3>Generated Clips</h3>
+          <button id="downloadAllBtn" class="primary" onclick="downloadAllClips()">Download all clips</button>
+        </div>
+        <p class="muted" style="margin-top:0;">
+          All clips are saved in <code>outputs/all_clips</code> next to the app. Click Download all clips to save them directly to your Downloads folder.
+        </p>
+
+        <div class="prog-item">
+          <div class="prog-head">
+            <span>Downloads Save Progress</span>
+            <span><strong id="saveDlPct">0%</strong> · <span id="saveDlStatus">Idle</span> · ETA: <span id="saveDlEta">--</span></span>
+          </div>
+          <div class="prog-track"><div id="saveDlBar" class="prog-fill"></div></div>
+        </div>
+
+        <div id="clipsList" class="clips-grid">
+          <p class="muted">No clips rendered yet.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentJobId = null;
+    let pollTimer = null;
+    let badgePollTimer = null;
+    let saveDlPollTimer = null;
+    let applyToAll = true;
+    let generatedClips = [];
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        updateCropCoordsLabel();
+      });
+    });
+
+    function switchToTab(tabName) {
+      const target = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+      if (target) target.click();
+    }
+
+    function setApplyToAll(enabled) {
+      applyToAll = enabled;
+      document.getElementById("applySingleBtn").classList.toggle("active", !enabled);
+      document.getElementById("applyAllBtn").classList.toggle("active", enabled);
+      document.getElementById("singleClipPickerBox").style.display = enabled ? "none" : "block";
+    }
+
+    async function refreshCookiesStatus() {
+      try {
+        const res = await fetch("/cookies-status");
+        const data = await res.json();
+        const el = document.getElementById("cookieStatusText");
+        if (data.has_cookies) {
+          el.className = "ok-text";
+          el.textContent = "Custom cookies.txt is active.";
+        } else {
+          el.className = "muted";
+          el.textContent = "No custom cookies.txt saved yet.";
+        }
+      } catch (_) {}
+    }
+
+    async function onCookieFilePicked(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const res = await fetch("/upload-cookies", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cookies_content: text }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert("Error: " + (err.detail || "Failed to save cookies.txt"));
+        return;
+      }
+      alert("cookies.txt saved successfully.");
+      refreshCookiesStatus();
+    }
+
+    function onLocalFilePicked(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      if (file.path) {
+        document.getElementById("localVideoPath").value = file.path;
+      } else {
+        document.getElementById("localVideoPath").value = file.name;
+      }
+    }
+
+    function applyJobProgress(job) {
+      if (!job) return;
+      if (job.title) {
+        document.getElementById("videoTitleOut").textContent = "Title: " + job.title;
+      }
+      const dl = job.download || {};
+      document.getElementById("dlPct").textContent = (dl.percent ?? 0) + "%";
+      document.getElementById("dlStatus").textContent = dl.status || "";
+      document.getElementById("dlEta").textContent = dl.eta_text || "--";
+      document.getElementById("dlBar").style.width = (dl.percent ?? 0) + "%";
+
+      const tr = job.transcribe || {};
+      document.getElementById("trPct").textContent = (tr.percent ?? 0) + "%";
+      document.getElementById("trStatus").textContent = tr.status || "";
+      document.getElementById("trEta").textContent = tr.eta_text || "--";
+      document.getElementById("trBar").style.width = (tr.percent ?? 0) + "%";
+
+      const cl = job.clips || {};
+      document.getElementById("clPct").textContent = (cl.percent ?? 0) + "%";
+      document.getElementById("clStatus").textContent = cl.status || "";
+      document.getElementById("clEta").textContent = cl.eta_text || "--";
+      document.getElementById("clBar").style.width = (cl.percent ?? 0) + "%";
+    }
+
+    function startPolling(jobId) {
+      stopPolling();
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/job-status/${jobId}`);
+          if (res.ok) {
+            const job = await res.json();
+            applyJobProgress(job);
+          }
+        } catch (_) {}
+      }, 600);
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function applyBadgeProgress(entry) {
+      if (!entry) return;
+      const pct = entry.percent ?? 0;
+      document.getElementById("badgePct").textContent = pct + "%";
+      document.getElementById("badgeStatus").textContent = entry.status || "";
+      document.getElementById("badgeEta").textContent = entry.eta_text || "--";
+      document.getElementById("badgeBar").style.width = pct + "%";
+    }
+
+    function startBadgePolling(badgeJobId) {
+      stopBadgePolling();
+      badgePollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/badge-job/${badgeJobId}`);
+          if (res.ok) {
+            const entry = await res.json();
+            applyBadgeProgress(entry);
+          }
+        } catch (_) {}
+      }, 400);
+    }
+
+    function stopBadgePolling() {
+      if (badgePollTimer) {
+        clearInterval(badgePollTimer);
+        badgePollTimer = null;
+      }
+    }
+
+    function applySaveDlProgress(entry) {
+      if (!entry) return;
+      const pct = entry.percent ?? 0;
+      document.getElementById("saveDlPct").textContent = pct + "%";
+      document.getElementById("saveDlStatus").textContent = entry.status || "";
+      document.getElementById("saveDlEta").textContent = entry.eta_text || "--";
+      document.getElementById("saveDlBar").style.width = pct + "%";
+    }
+
+    function startSaveDlPolling(dlJobId) {
+      stopSaveDlPolling();
+      saveDlPollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/download-job/${dlJobId}`);
+          if (res.ok) {
+            const entry = await res.json();
+            applySaveDlProgress(entry);
+          }
+        } catch (_) {}
+      }, 300);
+    }
+
+    function stopSaveDlPolling() {
+      if (saveDlPollTimer) {
+        clearInterval(saveDlPollTimer);
+        saveDlPollTimer = null;
+      }
+    }
+
+    function onPrepareSuccess(data) {
+      currentJobId = data.job_id;
+      document.getElementById("activeJobBadge").textContent = "Job: " + currentJobId;
+      document.getElementById("previewImg").src = data.preview_url + "?t=" + Date.now();
+      switchToTab("crop");
+    }
+
+    async function startPrepare() {
+      const url = document.getElementById("ytUrl").value.trim();
+      if (!url) {
+        alert("Please enter a YouTube URL.");
+        return;
+      }
+      const jobId = Math.random().toString(36).substring(2, 10);
+      currentJobId = jobId;
+      document.getElementById("activeJobBadge").textContent = "Job: " + jobId;
+      document.getElementById("prepareBtn").disabled = true;
+      startPolling(jobId);
+
+      try {
+        const res = await fetch("/prepare-video", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            job_id: jobId,
+            min_clip_sec: parseFloat(document.getElementById("minClipSec").value) || 10,
+            max_clip_sec: parseFloat(document.getElementById("maxClipSec").value) || 45,
+            max_clips: parseInt(document.getElementById("maxClips").value, 10) || 10,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Prepare failed");
+        }
+        onPrepareSuccess(data);
+      } catch (err) {
+        alert("त्रुटी: " + err.message);
+      } finally {
+        stopPolling();
+        document.getElementById("prepareBtn").disabled = false;
+      }
+    }
+
+    async function startLocalPrepare() {
+      const filePath = document.getElementById("localVideoPath").value.trim();
+      if (!filePath) {
+        alert("Please choose or enter a local video file path.");
+        return;
+      }
+      const jobId = Math.random().toString(36).substring(2, 10);
+      currentJobId = jobId;
+      document.getElementById("activeJobBadge").textContent = "Job: " + jobId;
+      document.getElementById("prepareLocalBtn").disabled = true;
+      startPolling(jobId);
+
+      try {
+        const res = await fetch("/prepare-local-video", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            file_path: filePath,
+            job_id: jobId,
+            min_clip_sec: parseFloat(document.getElementById("minClipSec").value) || 10,
+            max_clip_sec: parseFloat(document.getElementById("maxClipSec").value) || 45,
+            max_clips: parseInt(document.getElementById("maxClips").value, 10) || 10,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Local prepare failed");
+        }
+        onPrepareSuccess(data);
+      } catch (err) {
+        alert("त्रुटी: " + err.message);
+      } finally {
+        stopPolling();
+        document.getElementById("prepareLocalBtn").disabled = false;
+      }
+    }
+
+    function getNormalizedCropBox() {
+      const stage = document.getElementById("cropStage");
+      const box = document.getElementById("cropBox");
+      const sw = stage.clientWidth || 1;
+      const sh = stage.clientHeight || 1;
+      return {
+        x: Math.max(0, Math.min(0.99, box.offsetLeft / sw)),
+        y: Math.max(0, Math.min(0.99, box.offsetTop / sh)),
+        w: Math.max(0.05, Math.min(1.0, box.offsetWidth / sw)),
+        h: Math.max(0.05, Math.min(1.0, box.offsetHeight / sh)),
+      };
+    }
+
+    function updateCropCoordsLabel() {
+      const norm = getNormalizedCropBox();
+      const info = document.getElementById("cropCoordsInfo");
+      if (info) {
+        info.textContent =
+          `Box: x=${Math.round(norm.x * 100)}%, y=${Math.round(norm.y * 100)}%, ` +
+          `w=${Math.round(norm.w * 100)}%, h=${Math.round(norm.h * 100)}%`;
+      }
+    }
+
+    function resetCropBox() {
+      const box = document.getElementById("cropBox");
+      box.style.left = "65%";
+      box.style.top = "5%";
+      box.style.width = "30%";
+      box.style.height = "30%";
+      updateCropCoordsLabel();
+    }
+
+    (function setupCropDrawAndMove() {
+      const stage = document.getElementById("cropStage");
+      const box = document.getElementById("cropBox");
+      let mode = null;
+      let anchorX = 0;
+      let anchorY = 0;
+      let origLeft = 0;
+      let origTop = 0;
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      box.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        mode = "move";
+        anchorX = e.clientX;
+        anchorY = e.clientY;
+        origLeft = box.offsetLeft;
+        origTop = box.offsetTop;
+        e.preventDefault();
+        e.stopPropagation();
+      });
+
+      stage.addEventListener("mousedown", (e) => {
+        if (e.button !== 0 || mode === "move") return;
+        const rect = stage.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        mode = "draw";
+        anchorX = clamp(e.clientX - rect.left, 0, rect.width);
+        anchorY = clamp(e.clientY - rect.top, 0, rect.height);
+        box.style.left = anchorX + "px";
+        box.style.top = anchorY + "px";
+        box.style.width = "12px";
+        box.style.height = "12px";
+        updateCropCoordsLabel();
+        e.preventDefault();
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!mode) return;
+        const sw = stage.clientWidth || 1;
+        const sh = stage.clientHeight || 1;
+
+        if (mode === "move") {
+          const maxLeft = Math.max(0, sw - box.offsetWidth);
+          const maxTop = Math.max(0, sh - box.offsetHeight);
+          const nextLeft = clamp(origLeft + (e.clientX - anchorX), 0, maxLeft);
+          const nextTop = clamp(origTop + (e.clientY - anchorY), 0, maxTop);
+          box.style.left = nextLeft + "px";
+          box.style.top = nextTop + "px";
+          updateCropCoordsLabel();
+        } else if (mode === "draw") {
+          const rect = stage.getBoundingClientRect();
+          const curX = clamp(e.clientX - rect.left, 0, sw);
+          const curY = clamp(e.clientY - rect.top, 0, sh);
+          const x1 = Math.min(anchorX, curX);
+          const y1 = Math.min(anchorY, curY);
+          const w = Math.max(16, Math.abs(curX - anchorX));
+          const h = Math.max(16, Math.abs(curY - anchorY));
+          box.style.left = clamp(x1, 0, sw - 16) + "px";
+          box.style.top = clamp(y1, 0, sh - 16) + "px";
+          box.style.width = Math.min(w, sw - box.offsetLeft) + "px";
+          box.style.height = Math.min(h, sh - box.offsetTop) + "px";
+          updateCropCoordsLabel();
+        }
+      });
+
+      window.addEventListener("mouseup", () => {
+        mode = null;
+      });
+    })();
+
+    async function renderAllClips() {
+      if (!currentJobId) {
+        alert("Please prepare a video first.");
+        return;
+      }
+      const norm = getNormalizedCropBox();
+      const gameplayPath = document.getElementById("gameplayVideoInput").value.trim() || null;
+      const vertical916 = document.getElementById("vertical916Select").value === "true";
+
+      document.getElementById("renderClipsBtn").disabled = true;
+      startPolling(currentJobId);
+
+      try {
+        const res = await fetch("/render-clips", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            job_id: currentJobId,
+            webcam_x: norm.x,
+            webcam_y: norm.y,
+            webcam_w: norm.w,
+            webcam_h: norm.h,
+            max_clips: parseInt(document.getElementById("maxClips").value, 10) || 10,
+            min_clip_sec: parseFloat(document.getElementById("minClipSec").value) || 10,
+            max_clip_sec: parseFloat(document.getElementById("maxClipSec").value) || 45,
+            vertical_9_16: vertical916,
+            gameplay_video: gameplayPath,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Render failed");
+        }
+        generatedClips = data.clips || [];
+        renderClipsUI(generatedClips);
+        populateTargetClipSelect(generatedClips);
+        switchToTab("clips");
+      } catch (err) {
+        alert("त्रुटी: " + err.message);
+      } finally {
+        stopPolling();
+        document.getElementById("renderClipsBtn").disabled = false;
+      }
+    }
+
+    async function runSaveToDownloads(filenames) {
+      const total = filenames.length;
+      const dlJobId = Math.random().toString(36).substring(2, 10);
+      document.getElementById("saveDlPct").textContent = "0%";
+      document.getElementById("saveDlStatus").textContent = `0 / ${total} saved`;
+      document.getElementById("saveDlEta").textContent = "--";
+      document.getElementById("saveDlBar").style.width = "0%";
+
+      startSaveDlPolling(dlJobId);
+      try {
+        const res = await fetch("/download-clips", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ clip_filenames: filenames, dl_job_id: dlJobId }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Failed to save to Downloads");
+        }
+        document.getElementById("saveDlPct").textContent = "100%";
+        document.getElementById("saveDlStatus").textContent = `${data.count} / ${total} saved`;
+        document.getElementById("saveDlEta").textContent = "0s";
+        document.getElementById("saveDlBar").style.width = "100%";
+        return data;
+      } finally {
+        stopSaveDlPolling();
+      }
+    }
+
+    async function saveSingleClipToDownloads(filename) {
+      try {
+        const data = await runSaveToDownloads([filename]);
+        alert(`Saved ${filename} to:\n${data.downloads_dir}`);
+      } catch (err) {
+        alert("त्रुटी: " + err.message);
+      }
+    }
+
+    async function downloadAllClips() {
+      if (!generatedClips || generatedClips.length === 0) {
+        alert("No generated clips available to download.");
+        return;
+      }
+      const filenames = generatedClips.map((clip) => clip.url.split("/").pop());
+      const btn = document.getElementById("downloadAllBtn");
+      btn.disabled = true;
+      try {
+        const data = await runSaveToDownloads(filenames);
+        alert(`Saved ${data.count} clip(s) to:\n${data.downloads_dir}`);
+      } catch (err) {
+        alert("त्रुटी: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderClipsUI(clips) {
+      const container = document.getElementById("clipsList");
+      if (!clips || clips.length === 0) {
+        container.innerHTML = '<p class="muted">No clips generated.</p>';
+        return;
+      }
+      container.innerHTML = "";
+      clips.forEach((clip) => {
+        const fname = clip.url.split("/").pop();
+        const timeRange = (clip.start !== undefined && clip.end !== undefined)
+          ? ` (${clip.start}s – ${clip.end}s)`
+          : "";
+        const card = document.createElement("div");
+        card.className = "clip-card";
+        card.innerHTML = `
+          <video src="${clip.url}?t=${Date.now()}" controls></video>
+          <div class="muted" style="margin-bottom:8px;">${fname}${timeRange}</div>
+          <div class="clip-actions">
+            <button class="primary" onclick="saveSingleClipToDownloads('${fname}')">Download</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function populateTargetClipSelect(clips) {
+      const sel = document.getElementById("targetClipSelect");
+      sel.innerHTML = "";
+      (clips || []).forEach((clip) => {
+        const fname = clip.url.split("/").pop();
+        const opt = document.createElement("option");
+        opt.value = fname;
+        opt.textContent = fname;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function applyLikeSubscribeBadge() {
+      if (!generatedClips || generatedClips.length === 0) {
+        alert("No generated clips available.");
+        return;
+      }
+      const allClipNames = generatedClips.map((c) => c.url.split("/").pop());
+      const selectedName = document.getElementById("targetClipSelect").value || allClipNames[0];
+      const totalTargets = applyToAll ? allClipNames.length : 1;
+      const badgeJobId = Math.random().toString(36).substring(2, 10);
+
+      document.getElementById("badgePct").textContent = "0%";
+      document.getElementById("badgeStatus").textContent = `0 / ${totalTargets} clips applied`;
+      document.getElementById("badgeEta").textContent = "--";
+      document.getElementById("badgeBar").style.width = "0%";
+      document.getElementById("badgeResultBox").innerHTML = "";
+      document.getElementById("applyBadgeBtn").disabled = true;
+
+      startBadgePolling(badgeJobId);
+      try {
+        const res = await fetch("/edit-clip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clip_filename: selectedName,
+            badge_job_id: badgeJobId,
+            anim_style: document.getElementById("animStyle").value || "like_sub_pop",
+            anim_position: document.getElementById("animPosition").value || "bottom",
+            anim_scale: document.getElementById("animScale").value || "small",
+            anim_start: parseFloat(document.getElementById("animStart").value) || 1.0,
+            anim_end: parseFloat(document.getElementById("animEnd").value) || 5.0,
+            apply_to_all: applyToAll,
+            all_clip_filenames: allClipNames,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Failed to apply badge");
+        }
+
+        document.getElementById("badgePct").textContent = "100%";
+        document.getElementById("badgeStatus").textContent = `${totalTargets} / ${totalTargets} clips applied`;
+        document.getElementById("badgeEta").textContent = "0s";
+        document.getElementById("badgeBar").style.width = "100%";
+
+        const editedList = data.edited_clips || [];
+        if (applyToAll && editedList.length > 0) {
+          generatedClips = editedList.map((item) => ({
+            url: item.url,
+            file: item.edited_file,
+          }));
+        } else if (editedList.length > 0) {
+          const updated = editedList[0];
+          generatedClips = generatedClips.map((c) => {
+            const fname = c.url.split("/").pop();
+            return fname === selectedName ? { url: updated.url, file: updated.edited_file } : c;
+          });
+        }
+
+        renderClipsUI(generatedClips);
+        populateTargetClipSelect(generatedClips);
+        document.getElementById("badgeResultBox").innerHTML =
+          `<div class="ok-text">Like &amp; Subscribe badge applied to ${editedList.length || 1} clip(s).</div>`;
+      } catch (err) {
+        alert("त्रुटी: " + err.message);
+      } finally {
+        stopBadgePolling();
+        document.getElementById("applyBadgeBtn").disabled = false;
+      }
+    }
+
+    refreshCookiesStatus();
+    updateCropCoordsLabel();
+  </script>
+</body>
+</html>

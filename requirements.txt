@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pywebview
+yt-dlp
+faster-whisper
+opencv-python
+pillow
+pydantic
